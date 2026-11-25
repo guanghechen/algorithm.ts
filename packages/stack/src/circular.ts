@@ -113,10 +113,23 @@ export class CircularStack<T = unknown> implements ICircularStack<T> {
     return stack
   }
 
-  public pop(): T | undefined {
-    if (this._size < 1) return undefined
+  public pop(newElement?: T): T | undefined {
+    if (this._size < 1) {
+      if (newElement !== undefined) {
+        this._elements[0] = newElement
+        this._start = 0
+        this._end = 0
+        this._size = 1
+      }
+      return undefined
+    }
 
     const target = this._elements[this._end]
+    if (newElement !== undefined) {
+      this._elements[this._end] = newElement
+      return target
+    }
+
     if (this._size === 1) {
       this._size = 0
       this._start = 0

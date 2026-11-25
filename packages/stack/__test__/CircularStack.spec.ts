@@ -273,6 +273,20 @@ describe('CircularStack', () => {
     expect(Array.from(stack)).toEqual([17, 16, 15, 14])
   })
 
+  it('pops the old top and keeps the replacement', () => {
+    expect(stack.pop(0)).toBeUndefined()
+    expect(Array.from(stack)).toEqual([0])
+    expect(stack.pop(2)).toBe(0)
+    expect(Array.from(stack)).toEqual([2])
+
+    stack.push(3).push(4).push(5).push(6)
+    expect(stack.pop(0)).toBe(6)
+    expect(stack.size).toBe(4)
+    expect(Array.from(stack)).toEqual([0, 5, 4, 3])
+    expect(stack.pop(undefined)).toBe(0)
+    expect(Array.from(stack)).toEqual([5, 4, 3])
+  })
+
   it('rearrange', () => {
     expect(stack.capacity).toEqual(4)
     expect(stack.size).toEqual(0)
