@@ -621,6 +621,17 @@ describe('CircularHistory', () => {
     expect(history.isTop()).toEqual(true)
   })
 
+  it('go without an index returns the current entry without moving', () => {
+    expect(history.go()).toBeUndefined()
+    expect(history.present()).toEqual([undefined, -1])
+
+    history.push(1).push(2).push(3)
+    history.go(1)
+    const fork = history.fork('copy')
+    expect(fork.go()).toBe(2)
+    expect(fork.present()).toEqual([2, 1])
+  })
+
   it('push', () => {
     expect(Array.from(history)).toEqual([])
     expect(history.capacity).toEqual(4)

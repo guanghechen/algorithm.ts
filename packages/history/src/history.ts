@@ -99,7 +99,7 @@ export class History<T = unknown> implements IHistory<T> {
     return [element, nextPresent + 1 === stack.size]
   }
 
-  public go(index: number): T | undefined {
+  public go(index: number = this._present): T | undefined {
     const stack: ICircularStack<T> = this._stack
     if (stack.size < 1) return undefined
 

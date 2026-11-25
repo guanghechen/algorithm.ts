@@ -87,7 +87,7 @@ preserved in the history. Other operations are the same as ordinary historys.
   | `count(filter: (element: T, index: number) => boolean): number`      | Count the elements in the history which matched the filter.                                   |
   | `fork(name: string): IHistory<T>`                                    | Create a new history from the current one.                                                    |
   | `forward(step?: number): [element: T \| undefined, isTop: boolean]`  | Forward `step` steps and return the present from the history.                                 |
-  | `go(index?: number): T \| undefined`                                 | Set the present index to the given index and return the elements at the index of the history. |
+  | `go(index?: number): T \| undefined`                                 | Go to an index and return its entry. Omit the index to read the current entry without moving. |
   | `isBot(): boolean`                                                   | Check if the present index is at the bottom of the history.                                   |
   | `isTop(): boolean`                                                   | Check if the present index is at the top of the history.                                      |
   | `present(): [element: T \| undefined, index: number]`                | Return the present element and present index of the history.                                  |
