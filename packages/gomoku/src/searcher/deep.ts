@@ -32,12 +32,14 @@ export class DeepSearcher implements IGomokuSearcher {
     const candidate: IGomokuCandidateState | undefined = mover.topCandidate(curPlayerId)
     if (candidate === undefined) return Number.MAX_VALUE
 
-    mover.forward(candidate.posId, curPlayerId)
-    const gamma: number =
-      cur >= MAX_SEARCH_DEPTH && candidate.score < this.MIN_PROMOTION_SCORE
+    const posId = candidate.posId
+    mover.forward(posId, curPlayerId)
+    try {
+      return cur >= MAX_SEARCH_DEPTH && candidate.score < this.MIN_PROMOTION_SCORE
         ? mover.score(curPlayerId ^ 1)
         : this.search(curPlayerId ^ 1, alpha, beta, cur + 1)
-    mover.revert(candidate.posId)
-    return gamma
+    } finally {
+      mover.revert(posId)
+    }
   }
 }

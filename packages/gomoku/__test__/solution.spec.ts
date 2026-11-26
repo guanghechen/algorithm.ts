@@ -1,5 +1,6 @@
+import { throws } from 'node:assert/strict'
 import type { IGomokuCandidateState, IGomokuMoverContext, IGomokuSolutionProps } from '../src'
-import { GomokuSolution } from '../src'
+import { DeepSearcher, GomokuSolution, NarrowSearcher } from '../src'
 
 class Solution extends GomokuSolution {
   public readonly moverContext: Readonly<IGomokuMoverContext>
@@ -317,6 +318,47 @@ describe('5x5', () => {
       })
     }
   }
+
+  it('reverts all trial moves when a nested evaluation throws', () => {
+    const solution = new Solution({
+      MAX_ROW: 5,
+      MAX_COL: 5,
+      deeperSearcher: mover =>
+        new NarrowSearcher({
+          mover,
+          MAX_SEARCH_DEPTH: 1,
+          MAX_CANDIDATE_COUNT: 1,
+          CANDIDATE_GROWTH_FACTOR: 8,
+          MIN_PROMOTION_SCORE: 0,
+          deeperSearcher: new DeepSearcher({
+            mover,
+            MAX_SEARCH_DEPTH: 1,
+            MIN_PROMOTION_SCORE: Number.POSITIVE_INFINITY,
+          }),
+        }),
+    })
+    solution.init([
+      { r: 2, c: 2, p: 0 },
+      { r: 2, c: 3, p: 1 },
+      { r: 1, c: 1, p: 0 },
+      { r: 3, c: 3, p: 1 },
+    ])
+    const context = solution.moverContext
+    const board = [...context.board]
+    const placedCount = context.placedCount
+    const failure = new Error('stop evaluation')
+    vi.spyOn(solution.mover, 'score').mockImplementationOnce(() => {
+      expect(context.placedCount).toBe(placedCount + 3)
+      throw failure
+    })
+
+    throws(
+      () => solution.minimaxSearch(0),
+      caught => caught === failure,
+    )
+    expect(context.placedCount).toBe(placedCount)
+    expect(context.board).toEqual(board)
+  })
 
   it('edge case', () => {
     const solution = new Solution5x5(100)

@@ -45,12 +45,16 @@ export class AlphaBetaSearcher implements IGomokuSearcher {
       const candidate = candidates[i]
       const posId: number = candidate.posId
 
+      let gamma: number
       searchContext.forward(posId, rootPlayerId)
-      const gamma: number =
-        candidate.score < MIN_PROMOTION_SCORE
-          ? searchContext.score(nextPlayerId)
-          : deeperSearcher.search(nextPlayerId, alpha, beta, 1)
-      searchContext.revert(posId)
+      try {
+        gamma =
+          candidate.score < MIN_PROMOTION_SCORE
+            ? searchContext.score(nextPlayerId)
+            : deeperSearcher.search(nextPlayerId, alpha, beta, 1)
+      } finally {
+        searchContext.revert(posId)
+      }
 
       if (alpha < gamma) {
         // biome-ignore lint/style/noParameterAssign: This algorithm updates its working state in place.

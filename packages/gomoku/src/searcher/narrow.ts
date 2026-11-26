@@ -56,12 +56,16 @@ export class NarrowSearcher implements IGomokuSearcher {
       const candidate = candidates[i]
       const posId = candidate.posId
 
+      let gamma: number
       mover.forward(posId, curPlayerId)
-      const gamma: number =
-        cur >= MAX_SEARCH_DEPTH && candidate.score >= MIN_PROMOTION_SCORE
-          ? deeperSearcher.search(curPlayerId ^ 1, alpha, beta, 1)
-          : this.search(curPlayerId ^ 1, alpha, beta, cur + 1)
-      mover.revert(posId)
+      try {
+        gamma =
+          cur >= MAX_SEARCH_DEPTH && candidate.score >= MIN_PROMOTION_SCORE
+            ? deeperSearcher.search(curPlayerId ^ 1, alpha, beta, 1)
+            : this.search(curPlayerId ^ 1, alpha, beta, cur + 1)
+      } finally {
+        mover.revert(posId)
+      }
 
       if (curPlayerId === rootPlayerId) {
         // biome-ignore lint/style/noParameterAssign: This algorithm updates its working state in place.
