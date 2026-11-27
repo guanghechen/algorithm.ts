@@ -19,7 +19,8 @@ export const defaultRomanCodes = 'MDCLXVI'
  * @returns
  */
 export function int2roman(originalValue: number, romanCodes: string = defaultRomanCodes): string {
-  let one = 10 ** Math.floor(romanCodes.length / 2)
+  const highestPlace = Math.floor((romanCodes.length - 1) / 2)
+  let one = 10 ** highestPlace
   const MAX_VALUE = romanCodes.length & 1 ? one * 4 : one * 9
 
   let value: number = Math.floor(originalValue)
@@ -35,13 +36,15 @@ export function int2roman(originalValue: number, romanCodes: string = defaultRom
   else convert('', romanCodes[0], romanCodes[1])
 
   // Covert remain numbers
-  for (one /= 10; one > 0; one /= 10, i += 2) {
+  const place = Math.min(highestPlace - 1, Math.floor(Math.log10(originalValue)))
+  i += 2 * (highestPlace - 1 - place)
+  for (one = 10 ** place; value > 0 && i + 2 < romanCodes.length; one /= 10, i += 2) {
     convert(romanCodes[i], romanCodes[i + 1], romanCodes[i + 2])
   }
   return roman.join('')
 
   function convert(r10: string, r5: string, r1: string): void {
-    const four: number = one << 2
+    const four: number = one * 4
     const five: number = one + four
     const nine: number = four + five
 

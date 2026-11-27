@@ -11,7 +11,12 @@ describe('int2roman', () => {
   })
 
   it('custom', () => {
-    expect(int2roman(2137, 'ABCDEF')).toEqual('BBDFFF')
+    expect(int2roman(213, 'ABCDEF')).toEqual('BBDFFF')
+    expect(int2roman(2137, 'ABCDEFG')).toEqual('AACEEEFGG')
+    expect(() => int2roman(2137, 'ABCDEF')).toThrow(TypeError)
+    expect(int2roman(45, 'DCLXVI')).toEqual('XLV')
+    expect(int2roman(3_000_000_001, 'ABCDEFGHIJKLMNOPQRS')).toEqual('AAAS')
+    expect(() => int2roman(900, 'DCLXVI')).toThrow(/Out of range/)
   })
 
   it('exception', () => {
