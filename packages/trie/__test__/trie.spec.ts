@@ -513,6 +513,32 @@ describe('Trie', () => {
   })
 
   describe('edge', () => {
+    it.each(['set', 'set_advance'] as const)('%s keeps keys independent after an error', method => {
+      const failure = new Error('interrupted key')
+      const trie = new Trie<string, number>({
+        SIGMA_SIZE: 26,
+        idx: letter => {
+          if (letter === 'c') throw failure
+          return lowercaseIdx(letter)
+        },
+        mergeNodeValue: (_, next) => next,
+      })
+      function* interruptedKey(): IterableIterator<string> {
+        yield 'a'
+        throw failure
+      }
+
+      expect(() =>
+        method === 'set' ? trie.set(interruptedKey(), 1) : trie.set_advance('ac', 1, 0, 2),
+      ).toThrow(failure)
+      trie.set('b', 2)
+      expect(trie.get('a')).toBeUndefined()
+      expect(trie.delete('a')).toBe(false)
+      expect(trie.get('b')).toBe(2)
+      expect(trie.size).toBe(1)
+      expect(Array.from(trie)).toEqual([2])
+    })
+
     it('constructor', () => {
       expect(
         () => new Trie<string, number>({ SIGMA_SIZE: 0, idx: () => 0, mergeNodeValue: () => -1 }),

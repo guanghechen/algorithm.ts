@@ -85,16 +85,17 @@ export class Trie<E, V extends ITrieValue> implements ITrie<E, V> {
 
   public set(elements: Iterable<E>, value: V): this {
     let u = 0
-    let { _sz } = this
     const { _SIGMA_SIZE, _ch, _values, _idx } = this
     for (const e of elements) {
       const c: number = _idx(e)
       if (_ch[u][c] === 0) {
+        const { _sz } = this
         if (_ch[_sz] === undefined) _ch[_sz] = new Uint32Array(_SIGMA_SIZE)
         else _ch[_sz].fill(0)
 
         _values[_sz] = undefined
-        _ch[u][c] = _sz++
+        this._sz = _sz + 1
+        _ch[u][c] = _sz
       }
       u = _ch[u][c]
     }
@@ -107,7 +108,6 @@ export class Trie<E, V extends ITrieValue> implements ITrie<E, V> {
       _values[u] = nextValue
     }
 
-    this._sz = _sz
     return this
   }
 
@@ -118,16 +118,17 @@ export class Trie<E, V extends ITrieValue> implements ITrie<E, V> {
     end: number,
   ): this {
     let u = 0
-    let { _sz } = this
     const { _SIGMA_SIZE, _ch, _values, _idx } = this
     for (let i = start; i < end; ++i) {
       const c: number = _idx(elements[i] as E)
       if (_ch[u][c] === 0) {
+        const { _sz } = this
         if (_ch[_sz] === undefined) _ch[_sz] = new Uint32Array(_SIGMA_SIZE)
         else _ch[_sz].fill(0)
 
         _values[_sz] = undefined
-        _ch[u][c] = _sz++
+        this._sz = _sz + 1
+        _ch[u][c] = _sz
       }
       u = _ch[u][c]
     }
@@ -140,7 +141,6 @@ export class Trie<E, V extends ITrieValue> implements ITrie<E, V> {
       _values[u] = nextValue
     }
 
-    this._sz = _sz
     return this
   }
 
