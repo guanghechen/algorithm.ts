@@ -33,7 +33,7 @@ export class Calculator<T> implements ICalculator<T> {
       const id0 = idx(expression[cur])
 
       // Unrecognized symbol.
-      if (id0 === undefined) {
+      if (id0 === undefined || id0 < 0) {
         throw new SyntaxError(`Unrecognized symbol: ${expression[cur]}`)
       }
 
@@ -152,7 +152,7 @@ export const calculator: ICalculator<number> = new Calculator<number>(integerOpe
 // Decimal calculate.
 export const decimalCalculator: ICalculator<number> = new Calculator<number>(
   decimalOperand,
-  expression => expression.replace(/[\s]+/g, '').replace(/(^|[^\d.])\./g, '$10.'),
+  expression => expression.replace(/[\s]+/g, '').replace(/(^|[^\d.])\.(?=\d)/g, '$10.'),
 )
 
 // Bigint calculate.

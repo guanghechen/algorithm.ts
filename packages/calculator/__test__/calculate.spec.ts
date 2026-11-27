@@ -2,6 +2,12 @@ import { Calculator, bigintCalculator, calculator, decimalCalculator } from '../
 import { integerOperand } from '../src/operand'
 
 describe('basic', () => {
+  it.each(['(A)', '1+B', '1*C', 'D', 'E'])('rejects grammar symbols in %s', expression => {
+    for (const engine of [calculator, decimalCalculator, bigintCalculator]) {
+      expect(() => engine.calculate(expression)).toThrow(SyntaxError)
+    }
+  })
+
   it('custom', () => {
     const calculator = new Calculator(integerOperand)
     expect(calculator.calculate('1+2')).toEqual(3)
@@ -96,6 +102,12 @@ describe('calculate', () => {
     expect(() => decimalCalculator.calculate('1.1$0.2')).toThrow(
       /Not a valid arithmetic expression/,
     )
+  })
+
+  it('requires a digit on at least one side of a decimal point', () => {
+    expect(() => decimalCalculator.calculate('.')).toThrow(SyntaxError)
+    expect(() => decimalCalculator.calculate('1+.')).toThrow(SyntaxError)
+    expect(decimalCalculator.calculate('1. + .5')).toBe(1.5)
   })
 })
 
