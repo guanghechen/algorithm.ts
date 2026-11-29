@@ -155,14 +155,14 @@ export class History<T = unknown> implements IHistory<T> {
 
     stack.rearrange((element, index) => {
       if (filter(element, index)) {
-        if (index < present) nextPresent = idx
+        if (index <= present) nextPresent = idx
         idx += 1
         return true
       }
       return false
     })
 
-    this._present = Math.max(stack.size - 1, nextPresent)
+    this._present = Math.min(stack.size - 1, nextPresent)
     return this
   }
 

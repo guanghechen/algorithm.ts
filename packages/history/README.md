@@ -74,6 +74,10 @@ possible on the basis of ordinary historys. Historys usually need to specify a c
 number of elements in the history exceeds the capacity, only the most recent capacity elements are
 preserved in the history. Other operations are the same as ordinary historys.
 
+`rearrange()` keeps the current entry selected if it survives the filter. Otherwise it selects the
+nearest retained predecessor, or the first retained entry if none precedes it. If no entries remain,
+`present()` returns `[undefined, -1]`.
+
 - `IHistory`: History implements the IHistory interface.
 
   | Signature                                                            | Description                                                                                   |

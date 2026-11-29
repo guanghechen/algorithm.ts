@@ -832,6 +832,19 @@ describe('CircularHistory', () => {
     expect(history.isTop()).toEqual(true)
   })
 
+  it.each([
+    { index: 0, keep: [1, 2, 3, 4], expected: [1, 0] },
+    { index: 2, keep: [2, 3, 4], expected: [3, 1] },
+    { index: 2, keep: [1, 2, 4], expected: [2, 1] },
+    { index: 1, keep: [3, 4], expected: [3, 0] },
+    { index: 1, keep: [] as number[], expected: [undefined, -1] },
+  ])('rearranges cursor $index when keeping $keep', ({ index, keep, expected }) => {
+    history.push(1).push(2).push(3).push(4)
+    history.go(index)
+    history.rearrange(element => keep.includes(element))
+    expect(history.present()).toEqual(expected)
+  })
+
   it('updateTop', () => {
     expect(Array.from(history)).toEqual([])
     expect(history.capacity).toEqual(4)
