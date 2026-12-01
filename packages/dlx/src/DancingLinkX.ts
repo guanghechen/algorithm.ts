@@ -24,6 +24,7 @@ export class DancingLinkX implements IDancingLinkX {
   protected readonly _D: number[] // down pointer of cross-link list
   protected _sz: number // The number of nodes in the dancing-link (including the virtual nodes on the column)
   protected _destroyed: boolean
+  private readonly _coveredColumns: number[] = []
 
   public constructor(props: IDancingLinkXProps) {
     const { MAX_N } = props
@@ -122,12 +123,33 @@ export class DancingLinkX implements IDancingLinkX {
    * Recursively solve the problem of precise coverage, enumerate which rows are
    * selected in the recursive process, remove the selected rows and all the
    * columns on the rows, and restore these rows and columns during the
-   * backtrack.
+   * backtrack, using an explicit stack instead of the call stack.
    *
    * @param dep   recursion depth
    * @private
    */
   protected _algorithmX(dep: number, selectedRowNos: number[]): boolean {
+    const covered = this._coveredColumns
+    const checkpoint = covered.length
+    const levels = [this._search(dep, selectedRowNos)]
+    let found = false
+    try {
+      while (levels.length > 0) {
+        const step = levels[levels.length - 1].next(found)
+        if (step.done) {
+          found = step.value
+          levels.pop()
+        } else {
+          levels.push(this._search(step.value, selectedRowNos))
+        }
+      }
+      return found
+    } finally {
+      while (covered.length > checkpoint) this._restoreColumn(covered[covered.length - 1])
+    }
+  }
+
+  private *_search(dep: number, selectedRowNos: number[]): Generator<number, boolean, boolean> {
     const { _count, _row, _col, _L, _R, _D } = this
 
     // Find a solution when the dancing-link is empty.
@@ -155,8 +177,8 @@ export class DancingLinkX implements IDancingLinkX {
       selectedRowNos[dep] = _row[i]
       for (let j = _R[i]; j !== i; j = _R[j]) this._removeColumn(_col[j])
 
-      // Recursively processing.
-      found = this._algorithmX(dep + 1, selectedRowNos)
+      // Resume when the next search level returns its result.
+      found = yield dep + 1
 
       // Backtrack.
       for (let j = _L[i]; j !== i; j = _L[j]) this._restoreColumn(_col[j])
@@ -184,6 +206,7 @@ export class DancingLinkX implements IDancingLinkX {
         _count[_col[j]] -= 1
       }
     }
+    this._coveredColumns.push(c)
   }
 
   /**
@@ -202,5 +225,6 @@ export class DancingLinkX implements IDancingLinkX {
     }
     _L[_R[c]] = c
     _R[_L[c]] = c
+    this._coveredColumns.pop()
   }
 }

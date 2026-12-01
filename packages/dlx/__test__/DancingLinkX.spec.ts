@@ -14,6 +14,39 @@ describe('dlx', () => {
     expect(dlx.solve()).toEqual([7])
   })
 
+  it('returns every row of a deep cover on consecutive solves', () => {
+    const columnCount = 9_000
+    const dlx = new DancingLinkX({ MAX_N: 2 * columnCount + 1 })
+    const rows = Array.from({ length: columnCount }, (_, index) => index + 1)
+    dlx.init(columnCount)
+    for (const column of rows) dlx.addRow(column, [column])
+
+    expect(dlx.solve()).toEqual(rows)
+    expect(dlx.solve()).toEqual(rows)
+  })
+
+  it('restores the matrix when a search is interrupted partway through a row', () => {
+    class InterruptedDancingLinkX extends DancingLinkX {
+      private _interrupt = true
+
+      protected override _removeColumn(column: number): void {
+        if (column === 5 && this._interrupt) {
+          this._interrupt = false
+          throw new Error('interrupted')
+        }
+        super._removeColumn(column)
+      }
+    }
+
+    const dlx = new InterruptedDancingLinkX({ MAX_N: 11 })
+    dlx.init(5)
+    dlx.addRow(10, [1, 2])
+    dlx.addRow(20, [3, 4, 5])
+
+    expect(() => dlx.solve()).toThrow('interrupted')
+    expect(dlx.solve()).toEqual([10, 20])
+  })
+
   it('restores the matrix after failed branches and after finding a cover', () => {
     const dlx = new DancingLinkX({ MAX_N: 16 })
     dlx.init(3)
